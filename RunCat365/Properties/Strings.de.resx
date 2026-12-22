@@ -156,6 +156,9 @@
   <data name="Menu_TemperatureUnit" xml:space="preserve">
     <value>Temperatureinheit</value>
   </data>
+  <data name="Menu_MemoryColor" xml:space="preserve">
+    <value>Nach Speicherauslastung färben</value>
+  </data>
   <data name="TemperatureUnit_System" xml:space="preserve">
     <value>System</value>
   </data>

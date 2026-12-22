@@ -510,6 +510,12 @@ namespace RunCat365.Properties {
             }
         }
 
+        internal static string Menu_MemoryColor {
+            get {
+                return ResourceManager.GetString("Menu_MemoryColor", resourceCulture);
+            }
+        }
+
         internal static string TemperatureUnit_System {
             get {
                 return ResourceManager.GetString("TemperatureUnit_System", resourceCulture);

@@ -27,6 +27,9 @@ namespace RunCat365
         private EndlessGameForm? endlessGameForm;
         private CustomRunnerForm? customRunnerForm;
         private List<Bitmap>? customRunnerSourceFrames;
+        private List<Bitmap>? builtInSourceFrames;
+        private Theme activeTheme = Theme.Light;
+        private Color? bodyColor;
 
         internal ContextMenuManager(
             Func<Runner> getRunner,
@@ -45,6 +48,8 @@ namespace RunCat365
             Action<FPSMaxLimit> setFPSMaxLimit,
             Func<TemperatureUnit> getTemperatureUnit,
             Action<TemperatureUnit> setTemperatureUnit,
+            Func<bool> getMemoryColor,
+            Action<bool> setMemoryColor,
             Func<bool> getLaunchAtStartup,
             Func<bool, bool> toggleLaunchAtStartup,
             Action openProjectPage,
@@ -145,6 +150,16 @@ namespace RunCat365
                 _ => null
             );
 
+            var memoryColorMenu = new CustomToolStripMenuItem(Strings.Menu_MemoryColor)
+            {
+                Checked = getMemoryColor()
+            };
+            memoryColorMenu.Click += (sender, e) =>
+            {
+                memoryColorMenu.Checked = !memoryColorMenu.Checked;
+                setMemoryColor(memoryColorMenu.Checked);
+            };
+
             var launchAtStartupMenu = new CustomToolStripMenuItem(Strings.Menu_LaunchAtStartup)
             {
                 Checked = getLaunchAtStartup()
@@ -157,6 +172,7 @@ namespace RunCat365
                 speedSourceMenu,
                 fpsMaxLimitMenu,
                 temperatureUnitMenu,
+                memoryColorMenu,
                 launchAtStartupMenu
             );
 
@@ -308,6 +324,7 @@ namespace RunCat365
         internal void SetIcons(Theme systemTheme, Theme manualTheme, Runner runner)
         {
             ClearCustomRunnerSourceFrames();
+            ClearBuiltInSourceFrames();
 
             var runnerName = runner.GetString();
             var rm = Resources.ResourceManager;
@@ -321,12 +338,26 @@ namespace RunCat365
                     bitmaps.Add(bitmap);
                 }
             }
+            builtInSourceFrames = bitmaps;
             ReplaceIconList(bitmaps, ResolveTheme(systemTheme, manualTheme));
+        }
+
+        // Overrides the theme contrast color of the runner with the given color
+        // (null restores the theme color). Icons are rebuilt only when the color
+        // actually changes.
+        internal void SetBodyColor(Color? color)
+        {
+            if (bodyColor == color) return;
+            bodyColor = color;
+            var frames = (IList<Bitmap>?)customRunnerSourceFrames ?? builtInSourceFrames;
+            if (frames is null) return;
+            ReplaceIconList(frames, activeTheme);
         }
 
         internal void SetCustomIcons(List<Bitmap> frames, Theme systemTheme, Theme manualTheme)
         {
             ClearCustomRunnerSourceFrames();
+            ClearBuiltInSourceFrames();
             customRunnerSourceFrames = frames.Select(f => new Bitmap(f)).ToList();
             ReplaceIconList(customRunnerSourceFrames, ResolveTheme(systemTheme, manualTheme));
         }
@@ -341,11 +372,12 @@ namespace RunCat365
 
         private void ReplaceIconList(IList<Bitmap> frames, Theme theme)
         {
-            var color = theme.GetContrastColor();
+            activeTheme = theme;
+            var color = bodyColor ?? theme.GetContrastColor();
             var list = new List<Icon>(frames.Count);
             foreach (var frame in frames)
             {
-                if (theme == Theme.Light)
+                if (bodyColor is null && theme == Theme.Light)
                 {
                     list.Add(frame.ToIcon());
                 }
@@ -371,6 +403,13 @@ namespace RunCat365
             }
 
             foreach (var icon in oldIcons) icon.Dispose();
+        }
+
+        private void ClearBuiltInSourceFrames()
+        {
+            if (builtInSourceFrames is null) return;
+            foreach (var bitmap in builtInSourceFrames) bitmap.Dispose();
+            builtInSourceFrames = null;
         }
 
         private void ClearCustomRunnerSourceFrames()
@@ -489,6 +528,7 @@ namespace RunCat365
                 }
 
                 ClearCustomRunnerSourceFrames();
+                ClearBuiltInSourceFrames();
 
                 if (notifyIcon is not null)
                 {

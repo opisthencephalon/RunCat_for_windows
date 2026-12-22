@@ -70,6 +70,7 @@ namespace RunCat365
         private TemperatureUnit temperatureUnit = TemperatureUnit.System;
         private FPSMaxLimit fpsMaxLimit = FPSMaxLimit.FPS40;
         private SpeedSource speedSource = SpeedSource.CPU;
+        private bool memoryColorEnabled = true;
         private string? customRunnerName;
         private int fetchCounter = 5;
         private bool isFetching;
@@ -80,6 +81,7 @@ namespace RunCat365
             _ = Enum.TryParse(UserSettings.Default.Runner, out runner);
             _ = Enum.TryParse(UserSettings.Default.Theme, out manualTheme);
             _ = Enum.TryParse(UserSettings.Default.TemperatureUnit, out temperatureUnit);
+            memoryColorEnabled = UserSettings.Default.MemoryColor;
             _ = Enum.TryParse(UserSettings.Default.FPSMaxLimit, out fpsMaxLimit);
             _ = Enum.TryParse(UserSettings.Default.SpeedSource, out speedSource);
             customRunnerName = string.IsNullOrEmpty(UserSettings.Default.CustomRunnerName)
@@ -116,6 +118,8 @@ namespace RunCat365
                 f => ChangeFPSMaxLimit(f),
                 () => temperatureUnit,
                 u => ChangeTemperatureUnit(u),
+                () => memoryColorEnabled,
+                enabled => ChangeMemoryColor(enabled),
                 () => launchAtStartupManager.GetStartup(),
                 s => launchAtStartupManager.ToggleStartup(s),
                 () => OpenProjectPage(),
@@ -265,6 +269,23 @@ namespace RunCat365
             UserSettings.Default.Save();
         }
 
+        private void ChangeMemoryColor(bool enabled)
+        {
+            memoryColorEnabled = enabled;
+            UserSettings.Default.MemoryColor = memoryColorEnabled;
+            UserSettings.Default.Save();
+            ApplyMemoryColor(memoryRepository.Get());
+        }
+
+        private void ApplyMemoryColor(MemoryInfo memoryInfo)
+        {
+            contextMenuManager.SetBodyColor(
+                memoryColorEnabled && 0 < memoryInfo.TotalMemory
+                    ? MemoryColor.FromLoad(memoryInfo.MemoryLoad)
+                    : null
+            );
+        }
+
         private void ChangeSpeedSource(SpeedSource s)
         {
             speedSource = s;
@@ -321,6 +342,7 @@ namespace RunCat365
             var networkInfo = networkRepository.Get();
 
             contextMenuManager.SetNotifyIconText(GetInfoDescription(cpuInfo, gpuInfo, memoryInfo, temperatureInfo));
+            ApplyMemoryColor(memoryInfo);
 
             var systemInfoValues = new List<string>();
             systemInfoValues.AddRange(cpuInfo.GenerateIndicator());

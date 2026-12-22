@@ -156,6 +156,9 @@
   <data name="Menu_TemperatureUnit" xml:space="preserve">
     <value>온도 단위</value>
   </data>
+  <data name="Menu_MemoryColor" xml:space="preserve">
+    <value>메모리 사용량에 따라 색상 표시</value>
+  </data>
   <data name="TemperatureUnit_System" xml:space="preserve">
     <value>시스템</value>
   </data>

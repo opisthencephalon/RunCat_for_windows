@@ -156,6 +156,9 @@
   <data name="Menu_TemperatureUnit" xml:space="preserve">
     <value>溫度單位</value>
   </data>
+  <data name="Menu_MemoryColor" xml:space="preserve">
+    <value>依記憶體使用量著色</value>
+  </data>
   <data name="TemperatureUnit_System" xml:space="preserve">
     <value>系統</value>
   </data>

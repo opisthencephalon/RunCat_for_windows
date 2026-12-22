@@ -118,5 +118,17 @@ namespace RunCat365.Properties {
                 this["CustomRunnerName"] = value;
             }
         }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("True")]
+        public bool MemoryColor {
+            get {
+                return ((bool)(this["MemoryColor"]));
+            }
+            set {
+                this["MemoryColor"] = value;
+            }
+        }
     }
 }
